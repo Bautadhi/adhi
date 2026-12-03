@@ -4378,7 +4378,7 @@
             <!-- Download & Export Action Group: HANYA MUNCUL DI LAPTOP (hidden sm:flex), TIDAK MEMBUAT BARIS KE-3 DI HP -->
             <div id="siteActionGroup" class="hidden sm:flex items-center gap-1.5 sm:gap-2">
               <span id="sitePhotoCounter" class="text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-[4px] shadow-2xs h-[28px] sm:h-[30px] flex items-center">
-                0 dari 9 foto
+                0 dari 10 foto
               </span>
               <button id="btnDirectExportPptxSite" type="button" class="hidden px-2.5 py-1 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white rounded-[4px] items-center gap-1 shadow-xs transition cursor-pointer h-[28px] sm:h-[30px]" title="Unduh PowerPoint">
                 <i data-lucide="presentation" class="w-3.5 h-3.5"></i>
@@ -6134,7 +6134,7 @@
 
 
 
-            <div id="modalChartSiteScore" class="text-base font-black text-slate-900">0 / 9 Foto Terupload</div>
+            <div id="modalChartSiteScore" class="text-base font-black text-slate-900">0 / 10 Foto Terupload</div>
 
 
 
@@ -8676,7 +8676,7 @@
 
 
 
-    let APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxxEpcP-cEu14aEZJ1ISs-4o3ih9SAhMls2gFMONLZgfb3pVjAzPJoKTJqd7JJHFA2w/exec";
+    let APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyGRhEYOF0DYtB5A2g1hyHtzapj6EGe_Rhc67duJ2G8BaD6u2KCLvD1uOgSY-Qeg00-/exec";
 
     // ==============================================================================
     // SISTEM ANTRIAN SINKRONISASI (QUEUE) & RETRY EXPONENTIAL BACKOFF DENGAN JITTER
@@ -8914,6 +8914,7 @@
 
 
         { key: "ruang_sparepart", name: "Ruang Sparepart", desc: "Foto rak & bin sparepart" },
+        { key: "area_lain", name: "Area Lain", desc: "Foto area tambahan / area lain di site" },
         { key: "pantry", name: "Pantry", desc: "Foto kebersihan area pantry", is_optional: true }
 
 
@@ -11582,7 +11583,7 @@ const siteTypeFilter = (document.getElementById('selectRekapNilaiSiteType')?.val
         const siteCode = site.code.toUpperCase();
         const hasPantrySite = isMobil ? false : siteHasPantry(siteCode);
         const siteCats = isMobil ? categories : categories.filter(c => c.key !== 'pantry' || hasPantrySite);
-        const siteCatCount = siteCats.length || (isMobil ? 5 : 9);
+        const siteCatCount = siteCats.length || (isMobil ? 5 : 10);
 
         const catScores = {};
         const catRawSum = {};
@@ -16923,10 +16924,10 @@ const siteTypeFilter = (document.getElementById('selectRekapNilaiSiteType')?.val
             platCount: plats.length
           };
         } else {
-          // Gedung: Persis rumus Rekap Nilai (dibagi 9 tanpa pantry / 10 ada pantry)
+          // Gedung: Persis rumus Rekap Nilai (dibagi 10 tanpa pantry / 11 ada pantry)
           const hasPantrySite = typeof siteHasPantry === 'function' ? siteHasPantry(sCode) : true;
           const siteCats = categories.filter(c => c.key !== 'pantry' || hasPantrySite);
-          const siteCatCount = siteCats.length || 9;
+          const siteCatCount = siteCats.length || 10;
 
           let sumStars = 0;
           let filledCount = 0;
@@ -19066,9 +19067,10 @@ const siteTypeFilter = (document.getElementById('selectRekapNilaiSiteType')?.val
       if (isAll) {
         if (dom.currentSiteTitle) dom.currentSiteTitle.textContent = 'ALL - SELURUH PDS';
         if (dom.currentWeekSubtitle) {
+          const allBaseCount = (appState.categoriesGedung || []).filter(c => !c.is_optional).length || 10;
           dom.currentWeekSubtitle.textContent = isMobilMode 
             ? `Foto 5 sudut armada mobil seluruh PDS - ${weekInfo ? weekInfo.label : ''}`
-            : `Foto 9 area kerja fasilitas seluruh PDS - ${weekInfo ? weekInfo.label : ''}`;
+            : `Foto ${allBaseCount} area kerja fasilitas seluruh PDS - ${weekInfo ? weekInfo.label : ''}`;
         }
 
         const bannerMobil = document.getElementById('bannerInfoMobil');
@@ -19084,9 +19086,10 @@ const siteTypeFilter = (document.getElementById('selectRekapNilaiSiteType')?.val
 
       if (dom.currentSiteTitle) dom.currentSiteTitle.textContent = `${currentSite.code} · ${currentSite.name}`;
       if (dom.currentWeekSubtitle) {
+        const siteAreaCount = (appState.categoriesGedung || []).filter(c => c.key !== 'pantry' || siteHasPantry(currentSite.code)).length || 10;
         dom.currentWeekSubtitle.textContent = isMobilMode 
           ? `Foto 5 sudut armada mobil - ${weekInfo.label}`
-          : `Foto 9 area kerja fasilitas - ${weekInfo.label}`;
+          : `Foto ${siteAreaCount} area kerja fasilitas - ${weekInfo.label}`;
       }
 
       const bannerMobil = document.getElementById('bannerInfoMobil');
@@ -19217,7 +19220,7 @@ const siteTypeFilter = (document.getElementById('selectRekapNilaiSiteType')?.val
         dom.sitePhotoCounter.textContent = `${uploadedCount} dari 5 foto`;
 
       } else {
-        // ----------------- MODE AUDIT GEDUNG (9 AREA FASILITAS KERJA) ----------------- //
+        // ----------------- MODE AUDIT GEDUNG (10 AREA FASILITAS KERJA) ----------------- //
         const sitePhotos = appState.drivePhotos.filter(p => 
           p.site_code === currentSite.code && 
           p.week_key === appState.selectedWeekKey &&
@@ -21860,7 +21863,7 @@ for (const p of matchingPhotos) {
 
 
 
-      const totalCat = categories.length || (isMobil ? 5 : 9);
+      const totalCat = categories.length || (isMobil ? 5 : 10);
 
 
 
@@ -22019,7 +22022,7 @@ const siteTypeFilter = (document.getElementById('selectRekapSiteType')?.value ||
 
         const siteHasPan = isMobil ? false : siteHasPantry(s.code);
         const siteCats = isMobil ? categories : categories.filter(c => c.key !== 'pantry' || siteHasPan);
-        const siteTotal = siteCats.length || (isMobil ? 5 : 9);
+        const siteTotal = siteCats.length || (isMobil ? 5 : 10);
 
         const catMap = {};
         let uploadedCount = 0;
@@ -22895,7 +22898,7 @@ const siteTypeFilter = (document.getElementById('selectRekapSiteType')?.value ||
       const categories = isMobil ? (appState.categoriesMobil || []) : (appState.categoriesGedung || []);
       const siteHasPan = isMobil ? false : siteHasPantry(s.code);
       const siteCats = isMobil ? categories : categories.filter(c => c.key !== 'pantry' || siteHasPan);
-      const totalCat = siteCats.length || (isMobil ? 5 : 9);
+      const totalCat = siteCats.length || (isMobil ? 5 : 10);
       const activeWeekKey = appState.selectedWeekKey;
 
       const sitePhotos = appState.drivePhotos.filter(p => {
@@ -22999,7 +23002,7 @@ const siteTypeFilter = (document.getElementById('selectRekapSiteType')?.value ||
 
 
 
-      const totalCat = categories.length || (isMobil ? 5 : 9);
+      const totalCat = categories.length || (isMobil ? 5 : 10);
 
 
 
@@ -23034,7 +23037,7 @@ const siteTypeFilter = (document.getElementById('selectRekapSiteType')?.value ||
         const sitePhotos = weekPhotos.filter(p => p.site_code === s.code);
         const siteHasPan = isMobil ? false : siteHasPantry(s.code);
         const siteCats = isMobil ? categories : categories.filter(c => c.key !== 'pantry' || siteHasPan);
-        const siteTotal = siteCats.length || (isMobil ? 5 : 9);
+        const siteTotal = siteCats.length || (isMobil ? 5 : 10);
 
         let count = 0;
         siteCats.forEach(cat => {
@@ -23626,7 +23629,7 @@ const siteTypeFilter = (document.getElementById('selectRekapSiteType')?.value ||
 
 
 
-      const totalCat = categories.length || (isMobil ? 5 : 9);
+      const totalCat = categories.length || (isMobil ? 5 : 10);
 
 
 
@@ -23661,7 +23664,7 @@ const siteTypeFilter = (document.getElementById('selectRekapSiteType')?.value ||
         const sitePhotos = weekPhotos.filter(p => p.site_code === s.code);
         const siteHasPan = isMobil ? false : siteHasPantry(s.code);
         const siteCats = isMobil ? categories : categories.filter(c => c.key !== 'pantry' || siteHasPan);
-        const siteTotal = siteCats.length || (isMobil ? 5 : 9);
+        const siteTotal = siteCats.length || (isMobil ? 5 : 10);
 
         let count = 0;
         const row = [s.code, s.name, s.pic || '-'];
@@ -23753,7 +23756,7 @@ const siteTypeFilter = (document.getElementById('selectRekapSiteType')?.value ||
 
 
 
-      const totalCat = categories.length || (isMobil ? 5 : 9);
+      const totalCat = categories.length || (isMobil ? 5 : 10);
 
 
 
@@ -24033,7 +24036,7 @@ const siteTypeFilter = (document.getElementById('selectRekapSiteType')?.value ||
 
 
 
-      const totalCat = categories.length || (isMobil ? 5 : 9);
+      const totalCat = categories.length || (isMobil ? 5 : 10);
 
 
 
@@ -24072,7 +24075,7 @@ const siteTypeFilter = (document.getElementById('selectRekapSiteType')?.value ||
         const sitePhotos = weekPhotos.filter(p => (p.site_code || '').toUpperCase() === s.code.toUpperCase());
         const siteHasPan = isMobil ? false : siteHasPantry(s.code);
         const siteCats = isMobil ? categories : categories.filter(c => c.key !== 'pantry' || siteHasPan);
-        const siteTotal = siteCats.length || (isMobil ? 5 : 9);
+        const siteTotal = siteCats.length || (isMobil ? 5 : 10);
 
         let count = 0;
         siteCats.forEach(cat => {
@@ -24859,7 +24862,7 @@ const siteTypeFilter = (document.getElementById('selectRekapSiteType')?.value ||
 
 
 
-      const totalCat = categories.length || (isMobil ? 5 : 9);
+      const totalCat = categories.length || (isMobil ? 5 : 10);
 
 
 
@@ -25251,7 +25254,7 @@ const siteTypeFilter = (document.getElementById('selectRekapSiteType')?.value ||
 
 
 
-      const totalCat = categories.length || (isMobil ? 5 : 9);
+      const totalCat = categories.length || (isMobil ? 5 : 10);
 
 
 
@@ -25715,7 +25718,7 @@ const siteTypeFilter = (document.getElementById('selectRekapSiteType')?.value ||
 
 
 
-      const totalCat = categories.length || (isMobil ? 5 : 9);
+      const totalCat = categories.length || (isMobil ? 5 : 10);
 
 
 
@@ -26780,7 +26783,7 @@ const siteTypeFilter = (document.getElementById('selectRekapSiteType')?.value ||
 
       if (!isMobilMode) {
 
-        // Mode Gedung (9 Area Fasilitas Kerja)
+        // Mode Gedung (10 Area Fasilitas Kerja)
 
         const sitePhotos = (appState.drivePhotos || []).filter(p => 
 
