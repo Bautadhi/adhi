@@ -6192,7 +6192,7 @@
 
           <button id="btnOpenGalleryFromChart" type="button" class="min-w-[95px] sm:min-w-[105px] h-[36px] text-xs font-bold rounded-[5px] bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-1.5 cursor-pointer shadow-xs">
             <i data-lucide="image" class="w-3.5 h-3.5"></i>
-            <span>GALERI (PILIH S/D 4 FOTO)</span>
+            <span>BUKA GALERI</span>
           </button>
           <button id="btnDismissChartDetail" type="button" class="min-w-[95px] sm:min-w-[105px] h-[36px] text-xs font-bold rounded-[5px] bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 cursor-pointer flex items-center justify-center">
             TUTUP
@@ -7874,7 +7874,7 @@
 
         <button type="button" id="btnPilihGaleriFile" onclick="selectPhotoSource('gallery')" class="w-full h-[42px] px-4 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm rounded-[5px] flex items-center justify-center gap-2 transition cursor-pointer border border-slate-300 tracking-wider">
           <i data-lucide="image" class="w-4 h-4 text-slate-600"></i>
-          <span>GALERI (PILIH S/D 4 FOTO)</span>
+          <span>GALERI (PILIH S/D 9 FOTO)</span>
         </button>
 
 
@@ -21059,14 +21059,14 @@ for (const p of matchingPhotos) {
         ctx.strokeRect(Math.round(drawX), Math.round(drawY), Math.round(drawW), Math.round(drawH));
       }
 
-      // Garis pembatas tegas di sekeliling kotak sel foto agar kotak foto 1-4 terlihat jelas terpisah
+      // Garis pembatas tegas di sekeliling kotak sel foto agar kotak foto 1-9 terlihat jelas terpisah
       ctx.strokeStyle = '#0f172a';
       ctx.lineWidth = 4;
       ctx.strokeRect(dx, dy, dw, dh);
     }
 
     async function mergeMultiplePhotosToSingleFile(files) {
-      const selectedFiles = Array.from(files).slice(0, 4);
+      const selectedFiles = Array.from(files).slice(0, 9);
       if (selectedFiles.length <= 1) return selectedFiles[0];
 
       const loadedImages = await Promise.all(selectedFiles.map(loadFileAsImage));
@@ -21077,13 +21077,13 @@ for (const p of matchingPhotos) {
       const ctx = canvas.getContext('2d');
       const count = validImages.length;
 
-      // Standar rasio landscape 4:3 resolusi tajam
-      const W = 1600;
-      const H = 1200;
+      // Standar rasio landscape 4:3 resolusi tajam (1800x1350 untuk 5-9 foto agar tiap sel tetap detail)
+      const W = count >= 5 ? 1800 : 1600;
+      const H = count >= 5 ? 1350 : 1200;
       canvas.width = W;
       canvas.height = H;
 
-      // Garis pembatas tegas antar kotak foto (Slate 900 / #0f172a) tebal 12px agar kotak foto 1-4 terlihat sangat jelas terpisah
+      // Garis pembatas tegas antar kotak foto (Slate 900 / #0f172a) tebal 12px agar kotak foto 1-9 terlihat sangat jelas terpisah
       const dividerColor = '#0f172a';
       const dividerWidth = 12;
       const gap = dividerWidth;
@@ -21157,6 +21157,53 @@ for (const p of matchingPhotos) {
         ctx.moveTo(0, hHalf + gap / 2);
         ctx.lineTo(W, hHalf + gap / 2);
         ctx.stroke();
+      } else {
+        // 5 s/d 9 Foto: Distribusi baris penuh simetris tanpa kotak kosong
+        const rowPlans = {
+          5: [3, 2],
+          6: [3, 3],
+          7: [3, 2, 2],
+          8: [3, 3, 2],
+          9: [3, 3, 3]
+        };
+        const rowCounts = rowPlans[count] || [3, 3, 3];
+        const numRows = rowCounts.length;
+        const rowH = (H - (numRows - 1) * gap) / numRows;
+
+        let imgIdx = 0;
+        for (let r = 0; r < numRows; r++) {
+          const nCols = rowCounts[r];
+          const colW = (W - (nCols - 1) * gap) / nCols;
+          const ry = r * (rowH + gap);
+
+          for (let c = 0; c < nCols; c++) {
+            if (imgIdx < validImages.length) {
+              const cx = c * (colW + gap);
+              drawImageContain(ctx, validImages[imgIdx], cx, ry, colW, rowH);
+              imgIdx++;
+            }
+          }
+
+          // Garis pemisah vertikal antar kolom pada baris ini
+          ctx.strokeStyle = dividerColor;
+          ctx.lineWidth = dividerWidth;
+          for (let c = 1; c < nCols; c++) {
+            const lx = c * (colW + gap) - gap / 2;
+            ctx.beginPath();
+            ctx.moveTo(lx, ry);
+            ctx.lineTo(lx, ry + rowH);
+            ctx.stroke();
+          }
+
+          // Garis pemisah horizontal di bawah baris
+          if (r < numRows - 1) {
+            const ly = (r + 1) * (rowH + gap) - gap / 2;
+            ctx.beginPath();
+            ctx.moveTo(0, ly);
+            ctx.lineTo(W, ly);
+            ctx.stroke();
+          }
+        }
       }
 
       // Bingkai luar tepi kanvas yang tegas
@@ -21179,7 +21226,10 @@ for (const p of matchingPhotos) {
       const isMulti = (rawFiles.length > 1);
 
       if (isMulti) {
-        const filesToMerge = rawFiles.slice(0, 4);
+        if (rawFiles.length > 9) {
+          showToast('Batas Maksimal 9 Foto', `Dipilih ${rawFiles.length} foto. Sistem menggabungkan 9 foto pertama secara otomatis.`, 'warning', 3500);
+        }
+        const filesToMerge = rawFiles.slice(0, 9);
         try {
           file = await mergeMultiplePhotosToSingleFile(filesToMerge);
         } catch (mergeErr) {
