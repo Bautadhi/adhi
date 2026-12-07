@@ -7874,7 +7874,7 @@
 
         <button type="button" id="btnPilihGaleriFile" onclick="selectPhotoSource('gallery')" class="w-full h-[42px] px-4 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm rounded-[5px] flex items-center justify-center gap-2 transition cursor-pointer border border-slate-300 tracking-wider">
           <i data-lucide="image" class="w-4 h-4 text-slate-600"></i>
-          <span>GALERI (PILIH S/D 9 FOTO)</span>
+          <span>GALERI (PILIH S/D 14 FOTO)</span>
         </button>
 
 
@@ -21059,14 +21059,16 @@ for (const p of matchingPhotos) {
         ctx.strokeRect(Math.round(drawX), Math.round(drawY), Math.round(drawW), Math.round(drawH));
       }
 
-      // Garis pembatas tegas di sekeliling kotak sel foto agar kotak foto 1-9 terlihat jelas terpisah
+      // Garis pembatas tegas di sekeliling kotak sel foto agar kotak foto 1-14 terlihat jelas terpisah
       ctx.strokeStyle = '#0f172a';
       ctx.lineWidth = 4;
       ctx.strokeRect(dx, dy, dw, dh);
     }
 
+    const MAX_MULTI_UPLOAD_PHOTOS = 14;
+
     async function mergeMultiplePhotosToSingleFile(files) {
-      const selectedFiles = Array.from(files).slice(0, 9);
+      const selectedFiles = Array.from(files).slice(0, MAX_MULTI_UPLOAD_PHOTOS);
       if (selectedFiles.length <= 1) return selectedFiles[0];
 
       const loadedImages = await Promise.all(selectedFiles.map(loadFileAsImage));
@@ -21077,13 +21079,13 @@ for (const p of matchingPhotos) {
       const ctx = canvas.getContext('2d');
       const count = validImages.length;
 
-      // Standar rasio landscape 4:3 resolusi tajam (1800x1350 untuk 5-9 foto agar tiap sel tetap detail)
-      const W = count >= 5 ? 1800 : 1600;
-      const H = count >= 5 ? 1350 : 1200;
+      // Standar rasio landscape 4:3 resolusi tajam (hingga 2000x1500 untuk 10-14 foto agar tiap sel tetap detail)
+      const W = count >= 10 ? 2000 : (count >= 5 ? 1800 : 1600);
+      const H = count >= 10 ? 1500 : (count >= 5 ? 1350 : 1200);
       canvas.width = W;
       canvas.height = H;
 
-      // Garis pembatas tegas antar kotak foto (Slate 900 / #0f172a) tebal 12px agar kotak foto 1-9 terlihat sangat jelas terpisah
+      // Garis pembatas tegas antar kotak foto (Slate 900 / #0f172a) tebal 12px agar kotak foto 1-14 terlihat sangat jelas terpisah
       const dividerColor = '#0f172a';
       const dividerWidth = 12;
       const gap = dividerWidth;
@@ -21158,15 +21160,20 @@ for (const p of matchingPhotos) {
         ctx.lineTo(W, hHalf + gap / 2);
         ctx.stroke();
       } else {
-        // 5 s/d 9 Foto: Distribusi baris penuh simetris tanpa kotak kosong
+        // 5 s/d 14 Foto: Distribusi baris penuh simetris tanpa kotak kosong
         const rowPlans = {
           5: [3, 2],
           6: [3, 3],
           7: [3, 2, 2],
           8: [3, 3, 2],
-          9: [3, 3, 3]
+          9: [3, 3, 3],
+          10: [4, 3, 3],
+          11: [4, 4, 3],
+          12: [4, 4, 4],
+          13: [4, 3, 3, 3],
+          14: [4, 4, 3, 3]
         };
-        const rowCounts = rowPlans[count] || [3, 3, 3];
+        const rowCounts = rowPlans[count] || [4, 4, 3, 3];
         const numRows = rowCounts.length;
         const rowH = (H - (numRows - 1) * gap) / numRows;
 
@@ -21226,10 +21233,10 @@ for (const p of matchingPhotos) {
       const isMulti = (rawFiles.length > 1);
 
       if (isMulti) {
-        if (rawFiles.length > 9) {
-          showToast('Batas Maksimal 9 Foto', `Dipilih ${rawFiles.length} foto. Sistem menggabungkan 9 foto pertama secara otomatis.`, 'warning', 3500);
+        if (rawFiles.length > MAX_MULTI_UPLOAD_PHOTOS) {
+          showToast(`Batas Maksimal ${MAX_MULTI_UPLOAD_PHOTOS} Foto`, `Dipilih ${rawFiles.length} foto. Sistem menggabungkan ${MAX_MULTI_UPLOAD_PHOTOS} foto pertama secara otomatis.`, 'warning', 3500);
         }
-        const filesToMerge = rawFiles.slice(0, 9);
+        const filesToMerge = rawFiles.slice(0, MAX_MULTI_UPLOAD_PHOTOS);
         try {
           file = await mergeMultiplePhotosToSingleFile(filesToMerge);
         } catch (mergeErr) {
