@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#f1f5f9" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Portal Aplikasi</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="favicon-polytron.png" />
@@ -11,18 +12,29 @@
   <link rel="apple-touch-icon" href="favicon-polytron.png" />
   <style>
     :root {
-      --bg: #f1f5f9;
-      --bg-grad: linear-gradient(160deg, #f8fafc 0%, #e0f2fe 52%, #e2e8f0 100%);
-      --card-bg: #ffffff;
+      --bg: #ffffff;
+      --bg-grad: radial-gradient(circle at 14% 10%, rgba(56, 189, 248, 0.34) 0%, transparent 44%),
+                 radial-gradient(circle at 88% 88%, rgba(167, 139, 250, 0.34) 0%, transparent 46%),
+                 linear-gradient(150deg, #0d9488 0%, #0284c7 48%, #4338ca 100%);
+      --card-bg: linear-gradient(180deg, #ffffff 0%, #f4f8ff 100%);
       --text: #0f172a;
       --muted: #64748b;
-      --shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      --shadow: 0 7px 0 #cbd5e1, 0 16px 30px -6px rgba(15, 23, 42, 0.34), inset 0 1.5px 0 rgba(255, 255, 255, 1);
     }
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
-    html, body {
+    html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    body {
       margin: 0;
       padding: 0;
       width: 100%;
@@ -33,7 +45,7 @@
       touch-action: manipulation;
       font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
       background: var(--bg-grad);
-      color: #0f172a;
+      color: #ffffff;
     }
     .portal-wrap {
       width: 100%;
@@ -43,44 +55,47 @@
       max-height: 100dvh;
       overflow: hidden;
       margin: 0;
-      padding: 4px 8px 8px;
+      padding: 6px 10px 12px;
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
-      gap: 6px;
+      gap: 8px;
     }
     .portal-header {
       flex-shrink: 0;
       text-align: center;
-      padding: 2px 6px 0;
+      padding: 2px 6px 2px;
     }
     .portal-badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 3px 10px;
+      padding: 3px 11px;
       border-radius: 999px;
-      background: rgba(15, 118, 110, 0.1);
-      border: 1px solid rgba(15, 118, 110, 0.24);
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(8px);
       font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.5px;
-      color: #0f766e;
+      color: #ffffff;
       text-transform: uppercase;
       margin-bottom: 4px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
     }
     .portal-header h1 {
       margin: 0;
       font-size: clamp(19px, 4.4vw, 26px);
       font-weight: 800;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
       line-height: 1.15;
-      color: #0f172a;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(15, 23, 42, 0.24);
     }
     .portal-header p {
       margin: 2px 0 0;
       font-size: 11.5px;
-      color: #475569;
+      color: rgba(255, 255, 255, 0.88);
     }
     .cards-grid {
       flex: 1 1 auto;
@@ -88,7 +103,8 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       grid-auto-rows: minmax(0, 1fr);
-      gap: clamp(6px, 1.2vh, 12px);
+      gap: clamp(9px, 1.5vh, 15px);
+      padding-bottom: 5px;
     }
     .app-card {
       position: relative;
@@ -101,45 +117,63 @@
       min-height: 0;
       height: 100%;
       padding: clamp(6px, 1.4vh, 16px) 10px;
-      border-radius: 16px;
+      border-radius: 11px;
       background: var(--card-bg);
       color: var(--text);
       text-decoration: none;
-      border: 1.5px solid #cbd5e1;
-      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-bottom: 1.5px solid var(--card-lip, #94a3b8);
+      box-shadow: 0 6px 0 var(--card-lip, #cbd5e1), 0 14px 26px -6px rgba(15, 23, 42, 0.34), inset 0 2px 0 rgba(255, 255, 255, 0.95);
       overflow: hidden;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .app-card::before {
       content: "";
       position: absolute;
       inset: 0 0 auto 0;
-      height: 6px;
-      background: var(--accent, #0f766e);
+      height: 5px;
+      background: linear-gradient(90deg, var(--accent, #0f766e), var(--accent-2, #14b8a6));
+    }
+    .app-card::after {
+      content: "";
+      position: absolute;
+      top: 5px;
+      left: 8%;
+      right: 8%;
+      height: 36%;
+      border-radius: 0 0 50% 50%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
     }
     .app-card:active {
-      transform: scale(0.98);
+      transform: translateY(4px) scale(0.985);
+      box-shadow: 0 2px 0 var(--card-lip, #cbd5e1), 0 6px 14px -4px rgba(15, 23, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
     @media (hover: hover) {
       .app-card:hover {
         transform: translateY(-3px);
-        box-shadow: 0 18px 36px rgba(2, 6, 23, 0.42);
+        box-shadow: 0 9px 0 var(--card-lip, #cbd5e1), 0 20px 34px -6px rgba(15, 23, 42, 0.4), inset 0 2px 0 #ffffff;
       }
     }
     .app-icon {
-      width: clamp(34px, 6.2vh, 56px);
-      height: clamp(34px, 6.2vh, 56px);
-      border-radius: 13px;
+      position: relative;
+      z-index: 1;
+      width: clamp(36px, 6.4vh, 58px);
+      height: clamp(36px, 6.4vh, 58px);
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(18px, 3.4vh, 28px);
-      background: var(--icon-bg, #e6f6f4);
+      font-size: clamp(19px, 3.5vh, 29px);
+      background: linear-gradient(145deg, #ffffff 0%, var(--icon-bg, #e6f6f4) 100%);
       color: var(--accent, #0f766e);
-      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 6px 14px -4px var(--icon-glow, rgba(15, 118, 110, 0.35)), inset 0 -2px 4px rgba(15, 23, 42, 0.08), inset 0 2px 3px #ffffff;
       flex-shrink: 0;
     }
     .app-title {
+      position: relative;
+      z-index: 1;
       font-size: clamp(13px, 2.8vw, 17px);
       font-weight: 800;
       letter-spacing: 0.3px;
@@ -147,30 +181,33 @@
       color: #0f172a;
     }
     .app-open {
+      position: relative;
+      z-index: 1;
       font-size: clamp(10px, 2.2vw, 11.5px);
       font-weight: 700;
-      color: var(--accent, #0f766e);
-      background: var(--icon-bg, #e6f6f4);
-      padding: 3px 10px;
-      border-radius: 999px;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--accent, #0f766e), var(--accent-2, #14b8a6));
+      padding: 3.5px 11px;
+      border-radius: 8px;
+      box-shadow: 0 3px 8px -2px var(--icon-glow, rgba(15, 118, 110, 0.42)), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
-    .card-bon { --accent: #0f766e; --icon-bg: #e6f6f4; }
-    .card-5r { --accent: #2563eb; --icon-bg: #dbeafe; }
-    .card-scan { --accent: #d97706; --icon-bg: #fef3c7; }
-    .card-so { --accent: #7c3aed; --icon-bg: #ede9fe; }
-    .card-sopart { --accent: #0891b2; --icon-bg: #cffafe; }
-    .card-mon27 { --accent: #e11d48; --icon-bg: #ffe4e6; }
-    .card-absen { --accent: #059669; --icon-bg: #d1fae5; }
+    .card-bon { --accent: #0f766e; --accent-2: #14b8a6; --icon-bg: #ccfbf1; --card-lip: #99f6e4; --icon-glow: rgba(15, 118, 110, 0.38); }
+    .card-5r { --accent: #1d4ed8; --accent-2: #3b82f6; --icon-bg: #dbeafe; --card-lip: #bfdbfe; --icon-glow: rgba(37, 99, 235, 0.38); }
+    .card-scan { --accent: #d97706; --accent-2: #f59e0b; --icon-bg: #fef3c7; --card-lip: #fde68a; --icon-glow: rgba(217, 119, 6, 0.38); }
+    .card-so { --accent: #6d28d9; --accent-2: #8b5cf6; --icon-bg: #ede9fe; --card-lip: #ddd6fe; --icon-glow: rgba(124, 58, 237, 0.38); }
+    .card-sopart { --accent: #0e7490; --accent-2: #06b6d4; --icon-bg: #cffafe; --card-lip: #a5f3fc; --icon-glow: rgba(8, 145, 178, 0.38); }
+    .card-mon27 { --accent: #be123c; --accent-2: #f43f5e; --icon-bg: #ffe4e6; --card-lip: #fecdd3; --icon-glow: rgba(225, 29, 72, 0.38); }
+    .card-absen { --accent: #047857; --accent-2: #10b981; --icon-bg: #d1fae5; --card-lip: #a7f3d0; --icon-glow: rgba(5, 150, 105, 0.38); }
     @media (max-width: 460px) {
-      .portal-wrap { padding: 3px 6px 6px; gap: 5px; }
-      .cards-grid { gap: 7px; }
-      .app-card { border-radius: 14px; }
+      .portal-wrap { padding: 4px 8px 10px; gap: 6px; }
+      .cards-grid { gap: 9px; padding-bottom: 5px; }
+      .app-card { border-radius: 10px; }
     }
     @media (max-height: 600px) {
       .portal-badge { margin-bottom: 2px; padding: 2px 8px; font-size: 9.5px; }
       .portal-header h1 { font-size: 17px; }
       .portal-header p { margin-top: 1px; font-size: 10.5px; }
-      .app-card { padding: 5px 6px; gap: 3px; }
+      .app-card { padding: 5px 6px; gap: 3px; border-radius: 9px; }
       .app-open { padding: 2px 8px; font-size: 9.5px; }
     }
     #secretAplikasiTrigger {
