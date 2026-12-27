@@ -52,14 +52,16 @@
       max-width: 100%;
       height: 100%;
       height: 100dvh;
-      max-height: 100dvh;
-      overflow: hidden;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
       margin: 0;
-      padding: 6px 10px 12px;
+      padding: 8px 10px 18px;
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
-      gap: 8px;
+      gap: 10px;
     }
     .portal-header {
       flex-shrink: 0;
@@ -98,13 +100,12 @@
       color: rgba(255, 255, 255, 0.88);
     }
     .cards-grid {
-      flex: 1 1 auto;
-      min-height: 0;
+      flex: 0 0 auto;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      grid-auto-rows: minmax(0, 1fr);
-      gap: clamp(9px, 1.5vh, 15px);
-      padding-bottom: 5px;
+      grid-auto-rows: minmax(126px, auto);
+      gap: 12px;
+      padding-bottom: 14px;
     }
     .app-card {
       position: relative;
@@ -113,10 +114,10 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: clamp(4px, 1vh, 10px);
-      min-height: 0;
+      gap: 8px;
+      min-height: 126px;
       height: 100%;
-      padding: clamp(6px, 1.4vh, 16px) 10px;
+      padding: 14px 10px;
       border-radius: 11px;
       background: var(--card-bg);
       color: var(--text);
@@ -199,10 +200,11 @@
     .card-mon27 { --accent: #be123c; --accent-2: #f43f5e; --icon-bg: #ffe4e6; --card-lip: #fecdd3; --icon-glow: rgba(225, 29, 72, 0.38); }
     .card-absen { --accent: #047857; --accent-2: #10b981; --icon-bg: #d1fae5; --card-lip: #a7f3d0; --icon-glow: rgba(5, 150, 105, 0.38); }
     .card-pdi { --accent: #ea580c; --accent-2: #fb923c; --icon-bg: #ffedd5; --card-lip: #fed7aa; --icon-glow: rgba(234, 88, 12, 0.38); }
+    .card-survey { --accent: #a21caf; --accent-2: #d946ef; --icon-bg: #fae8ff; --card-lip: #f5d0fe; --icon-glow: rgba(162, 28, 175, 0.38); }
     @media (max-width: 460px) {
-      .portal-wrap { padding: 4px 8px 10px; gap: 6px; }
-      .cards-grid { gap: 9px; padding-bottom: 5px; }
-      .app-card { border-radius: 10px; }
+      .portal-wrap { padding: 6px 8px 16px; gap: 8px; }
+      .cards-grid { gap: 10px; grid-auto-rows: minmax(118px, auto); padding-bottom: 12px; }
+      .app-card { border-radius: 10px; min-height: 118px; padding: 12px 8px; gap: 6px; }
     }
     @media (max-height: 600px) {
       .portal-badge { margin-bottom: 2px; padding: 2px 8px; font-size: 9.5px; }
@@ -240,6 +242,9 @@
     .portal-modal {
       width: 100%;
       max-width: 360px;
+      max-height: 86dvh;
+      display: flex;
+      flex-direction: column;
       background: #ffffff;
       color: #0f172a;
       border-radius: 16px;
@@ -254,6 +259,7 @@
       border-bottom: 1px solid #e2e8f0;
       font-size: 14px;
       font-weight: 800;
+      flex-shrink: 0;
     }
     .portal-modal-close {
       border: none;
@@ -267,10 +273,14 @@
       cursor: pointer;
     }
     .portal-modal-body {
-      padding: 14px 16px 16px;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 16px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
     .portal-switch-row {
       display: flex;
@@ -340,7 +350,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 0 16px 14px;
+      padding: 10px 16px 14px;
+      border-top: 1px solid #e2e8f0;
+      flex-shrink: 0;
     }
     .portal-modal-sync {
       font-size: 11px;
@@ -491,13 +503,13 @@
     </header>
 
     <main class="cards-grid">
-      <a class="app-card card-bon" href="https://bautadhi.github.io/BONSALDOKAS/">
+      <a id="cardBonSaldoKas" class="app-card card-bon" href="https://bautadhi.github.io/BONSALDOKAS/">
         <div class="app-icon">💰</div>
         <div class="app-title">BON SALDO KAS</div>
         <div class="app-open">Buka Aplikasi →</div>
       </a>
 
-      <a class="app-card card-5r" href="https://bautadhi.github.io/5R/">
+      <a id="card5R" class="app-card card-5r" href="https://bautadhi.github.io/5R/">
         <div class="app-icon">🧹</div>
         <div class="app-title">5R</div>
         <div class="app-open">Buka Aplikasi →</div>
@@ -509,13 +521,13 @@
         <div class="app-open">Buka Aplikasi →</div>
       </a>
 
-      <a class="app-card card-so" href="https://bautadhi.github.io/TSM/">
+      <a id="cardSoBarang" class="app-card card-so" href="https://bautadhi.github.io/TSM/">
         <div class="app-icon">📦</div>
         <div class="app-title">SO BARANG</div>
         <div class="app-open">Buka Aplikasi →</div>
       </a>
 
-      <a class="app-card card-sopart" href="https://bautadhi.github.io/SOPART/">
+      <a id="cardSoPart" class="app-card card-sopart" href="https://bautadhi.github.io/SOPART/">
         <div class="app-icon">🧰</div>
         <div class="app-title">SO PART</div>
         <div class="app-open">Buka Aplikasi →</div>
@@ -538,6 +550,12 @@
         <div class="app-title">MON 27</div>
         <div class="app-open">Buka Aplikasi →</div>
       </a>
+
+      <a id="cardSurvey" class="app-card card-survey" href="https://bautadhi.github.io/SURVEY/">
+        <div class="app-icon">📋</div>
+        <div class="app-title">SURVEY</div>
+        <div class="app-open">Buka Aplikasi →</div>
+      </a>
     </main>
   </div>
 
@@ -547,28 +565,7 @@
         <span id="portalModalTitle">Tampilkan / Sembunyikan Aplikasi</span>
         <button type="button" id="btnClosePortalModal" class="portal-modal-close" aria-label="Tutup">✕</button>
       </div>
-      <div class="portal-modal-body">
-        <div class="portal-switch-row">
-          <div class="portal-switch-meta">
-            <span class="portal-switch-name">📊 MON 27</span>
-            <span id="lblSwitchMon27" class="portal-switch-status">Disembunyikan</span>
-          </div>
-          <label class="portal-switch">
-            <input type="checkbox" id="chkShowMon27" />
-            <span class="portal-switch-slider"></span>
-          </label>
-        </div>
-        <div class="portal-switch-row">
-          <div class="portal-switch-meta">
-            <span class="portal-switch-name">🔄 TRANSFER PART</span>
-            <span id="lblSwitchTransferPart" class="portal-switch-status">Disembunyikan</span>
-          </div>
-          <label class="portal-switch">
-            <input type="checkbox" id="chkShowTransferPart" />
-            <span class="portal-switch-slider"></span>
-          </label>
-        </div>
-      </div>
+      <div id="portalModalSwitchList" class="portal-modal-body"></div>
       <div class="portal-modal-foot">
         <span id="portalModalSyncStatus" class="portal-modal-sync"></span>
         <button type="button" id="btnDonePortalModal" class="portal-modal-btn">Tutup</button>
@@ -597,7 +594,21 @@
       const CONFIG_KEY = "PORTAL_VISIBLE_APPS";
       const GAS_SHARED_KEY = "VBA_ONLY_1234567";
       const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxy_NOfFpLJrWBEeTNkNnFzvzNOQINFs0dBT_n3_S34yz4SlYC7XH3anjh8LEVI1azQnA/exec";
-      const DEFAULT_STATE = { mon27: false, transferPart: false, updated_at_ms: 0 };
+      const APP_ITEMS = [
+        { key: "bonSaldoKas", cardId: "cardBonSaldoKas", chkId: "chkShowBonSaldoKas", lblId: "lblSwitchBonSaldoKas", icon: "💰", title: "BON SALDO KAS", defaultVisible: true },
+        { key: "limaR", cardId: "card5R", chkId: "chkShow5R", lblId: "lblSwitch5R", icon: "🧹", title: "5R", defaultVisible: true },
+        { key: "soBarang", cardId: "cardSoBarang", chkId: "chkShowSoBarang", lblId: "lblSwitchSoBarang", icon: "📦", title: "SO BARANG", defaultVisible: true },
+        { key: "soPart", cardId: "cardSoPart", chkId: "chkShowSoPart", lblId: "lblSwitchSoPart", icon: "🧰", title: "SO PART", defaultVisible: true },
+        { key: "absenPsr", cardId: "cardAbsenPsr", chkId: "chkShowAbsenPsr", lblId: "lblSwitchAbsenPsr", icon: "📸", title: "ABSEN PSR", defaultVisible: true },
+        { key: "pdi", cardId: "cardPdi", chkId: "chkShowPdi", lblId: "lblSwitchPdi", icon: "📝", title: "PDI", defaultVisible: true },
+        { key: "survey", cardId: "cardSurvey", chkId: "chkShowSurvey", lblId: "lblSwitchSurvey", icon: "📋", title: "SURVEY", defaultVisible: true },
+        { key: "mon27", cardId: "cardMon27", chkId: "chkShowMon27", lblId: "lblSwitchMon27", icon: "📊", title: "MON 27", defaultVisible: false },
+        { key: "transferPart", cardId: "cardTransferPart", chkId: "chkShowTransferPart", lblId: "lblSwitchTransferPart", icon: "🔄", title: "TRANSFER PART", defaultVisible: false },
+      ];
+      const DEFAULT_STATE = APP_ITEMS.reduce((acc, item) => {
+        acc[item.key] = item.defaultVisible;
+        return acc;
+      }, { updated_at_ms: 0 });
 
       let pushInFlight = false;
       let pendingPushState = null;
@@ -639,11 +650,28 @@
 
       function normalizeVisState(raw, fallbackStampMs = 0) {
         const obj = (raw && typeof raw === "object") ? raw : {};
-        return {
-          mon27: !!obj.mon27,
-          transferPart: !!obj.transferPart,
-          updated_at_ms: Number(obj.updated_at_ms || fallbackStampMs || 0) || 0,
-        };
+        const out = { updated_at_ms: Number(obj.updated_at_ms || fallbackStampMs || 0) || 0 };
+        for (const item of APP_ITEMS) {
+          out[item.key] = (obj[item.key] !== undefined) ? !!obj[item.key] : item.defaultVisible;
+        }
+        return out;
+      }
+
+      function renderSwitchRows() {
+        const host = document.getElementById("portalModalSwitchList");
+        if (!host) return;
+        host.innerHTML = APP_ITEMS.map((item) => `
+          <div class="portal-switch-row">
+            <div class="portal-switch-meta">
+              <span class="portal-switch-name">${item.icon} ${item.title}</span>
+              <span id="${item.lblId}" class="portal-switch-status">${item.defaultVisible ? "Ditampilkan" : "Disembunyikan"}</span>
+            </div>
+            <label class="portal-switch">
+              <input type="checkbox" id="${item.chkId}" data-app-key="${item.key}" />
+              <span class="portal-switch-slider"></span>
+            </label>
+          </div>
+        `).join("");
       }
 
       function readVisState() {
@@ -663,18 +691,16 @@
       }
 
       function applyVisState(st) {
-        const cardMon27 = document.getElementById("cardMon27");
-        const cardTransfer = document.getElementById("cardTransferPart");
-        const chkMon27 = document.getElementById("chkShowMon27");
-        const chkTransfer = document.getElementById("chkShowTransferPart");
-        const lblMon27 = document.getElementById("lblSwitchMon27");
-        const lblTransfer = document.getElementById("lblSwitchTransferPart");
-        if (cardMon27) cardMon27.style.display = st.mon27 ? "flex" : "none";
-        if (cardTransfer) cardTransfer.style.display = st.transferPart ? "flex" : "none";
-        if (chkMon27) chkMon27.checked = !!st.mon27;
-        if (chkTransfer) chkTransfer.checked = !!st.transferPart;
-        if (lblMon27) lblMon27.textContent = st.mon27 ? "Ditampilkan" : "Disembunyikan";
-        if (lblTransfer) lblTransfer.textContent = st.transferPart ? "Ditampilkan" : "Disembunyikan";
+        const norm = normalizeVisState(st);
+        for (const item of APP_ITEMS) {
+          const visible = !!norm[item.key];
+          const cardEl = document.getElementById(item.cardId);
+          const chkEl = document.getElementById(item.chkId);
+          const lblEl = document.getElementById(item.lblId);
+          if (cardEl) cardEl.style.display = visible ? "flex" : "none";
+          if (chkEl) chkEl.checked = visible;
+          if (lblEl) lblEl.textContent = visible ? "Ditampilkan" : "Disembunyikan";
+        }
       }
 
       async function pullRemoteVisState() {
@@ -741,11 +767,7 @@
             config_key: CONFIG_KEY,
             site: "TSM",
             updated_at: fmtNowIso(),
-            value_json: JSON.stringify({
-              mon27: !!st.mon27,
-              transferPart: !!st.transferPart,
-              updated_at_ms: Number(st.updated_at_ms || Date.now()),
-            }),
+            value_json: JSON.stringify(normalizeVisState(st, Number(st.updated_at_ms || Date.now()))),
           };
           const resp = await fetch(gasUrl, {
             method: "POST",
@@ -781,6 +803,7 @@
         if (modal) modal.classList.remove("open");
       };
 
+      renderSwitchRows();
       let visState = readVisState();
       applyVisState(visState);
       pullRemoteVisState();
@@ -819,24 +842,27 @@
       }
 
       const handleSwitchChange = () => {
-        const chkMon27 = document.getElementById("chkShowMon27");
-        const chkTransfer = document.getElementById("chkShowTransferPart");
         const nowMs = Date.now();
         lastLocalEditAtMs = nowMs;
-        visState = {
-          mon27: !!(chkMon27 && chkMon27.checked),
-          transferPart: !!(chkTransfer && chkTransfer.checked),
-          updated_at_ms: nowMs,
-        };
+        const next = { updated_at_ms: nowMs };
+        for (const item of APP_ITEMS) {
+          const chkEl = document.getElementById(item.chkId);
+          next[item.key] = chkEl ? !!chkEl.checked : item.defaultVisible;
+        }
+        visState = next;
         saveVisState(visState);
         applyVisState(visState);
         pushRemoteVisState(visState);
       };
 
-      const chkMon27 = document.getElementById("chkShowMon27");
-      const chkTransfer = document.getElementById("chkShowTransferPart");
-      if (chkMon27) chkMon27.addEventListener("change", handleSwitchChange);
-      if (chkTransfer) chkTransfer.addEventListener("change", handleSwitchChange);
+      const switchListHost = document.getElementById("portalModalSwitchList");
+      if (switchListHost) {
+        switchListHost.addEventListener("change", (ev) => {
+          if (ev.target && ev.target.matches("input[type='checkbox'][data-app-key]")) {
+            handleSwitchChange();
+          }
+        });
+      }
 
       const btnClose = document.getElementById("btnClosePortalModal");
       const btnDone = document.getElementById("btnDonePortalModal");
@@ -913,6 +939,57 @@
         appMount.innerHTML = "";
       }
 
+      function buildCacheBustedUrl(rawHref) {
+        try {
+          const u = new URL(rawHref, window.location.href);
+          if (!/^https?:$/i.test(u.protocol)) return rawHref;
+          if (/^(127\.0\.0\.1|localhost)$/i.test(u.hostname)) return rawHref;
+          u.searchParams.set("_cb", String(Date.now()));
+          return u.toString();
+        } catch {
+          return rawHref;
+        }
+      }
+      window.__portalBuildCacheBustedUrl = buildCacheBustedUrl;
+
+      (function checkPortalFreshnessOnHttp() {
+        if (!/^https?:$/i.test(window.location.protocol)) return;
+        if (/^(127\.0\.0\.1|localhost)$/i.test(window.location.hostname)) return;
+        try {
+          if ("serviceWorker" in navigator && navigator.serviceWorker.getRegistrations) {
+            navigator.serviceWorker.getRegistrations().then((regs) => {
+              regs.forEach((r) => { try { r.unregister(); } catch {} });
+            }).catch(() => {});
+          }
+          const cleanUrl = window.location.href.split("#")[0].split("?")[0];
+          const SIG_KEY = "portal_remote_sig_v1";
+          const RELOAD_GUARD_KEY = "portal_reloaded_sig_v1";
+          fetch(`${cleanUrl}?_cb=${Date.now()}`, { method: "HEAD", cache: "no-store" })
+            .then((resp) => {
+              if (!resp || !resp.ok) return;
+              const sig = [
+                resp.headers.get("etag") || "",
+                resp.headers.get("last-modified") || "",
+                resp.headers.get("content-length") || "",
+              ].join("|");
+              if (!sig.replace(/\|/g, "")) return;
+              const prevSig = localStorage.getItem(SIG_KEY);
+              if (!prevSig) {
+                localStorage.setItem(SIG_KEY, sig);
+                return;
+              }
+              if (prevSig !== sig && sessionStorage.getItem(RELOAD_GUARD_KEY) !== sig) {
+                localStorage.setItem(SIG_KEY, sig);
+                sessionStorage.setItem(RELOAD_GUARD_KEY, sig);
+                window.location.replace(`${cleanUrl}?_cb=${Date.now()}`);
+              } else {
+                localStorage.setItem(SIG_KEY, sig);
+              }
+            })
+            .catch(() => {});
+        } catch {}
+      })();
+
       function mountAppIframe(href, titleTxt) {
         if (!appMount) return;
         destroyMountedIframe();
@@ -930,7 +1007,7 @@
         loadGuardTimerId = setTimeout(() => {
           hideNavLoader();
         }, 8000);
-        fr.src = href;
+        fr.src = buildCacheBustedUrl(href);
         appMount.appendChild(fr);
       }
 
