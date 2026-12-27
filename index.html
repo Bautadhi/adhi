@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b1e33" />
+  <meta name="theme-color" content="#f1f5f9" />
   <title>Portal Aplikasi</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="favicon-polytron.png" />
@@ -11,12 +11,12 @@
   <link rel="apple-touch-icon" href="favicon-polytron.png" />
   <style>
     :root {
-      --bg: #0f172a;
-      --bg-grad: radial-gradient(circle at 18% 12%, #0f4c5c 0%, #0b1e33 48%, #09111f 100%);
-      --card-bg: rgba(255, 255, 255, 0.96);
+      --bg: #f1f5f9;
+      --bg-grad: linear-gradient(160deg, #f8fafc 0%, #e0f2fe 52%, #e2e8f0 100%);
+      --card-bg: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
-      --shadow: 0 14px 32px rgba(2, 6, 23, 0.34);
+      --shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
     }
     * {
       box-sizing: border-box;
@@ -33,7 +33,7 @@
       touch-action: manipulation;
       font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
       background: var(--bg-grad);
-      color: #f8fafc;
+      color: #0f172a;
     }
     .portal-wrap {
       width: 100%;
@@ -60,12 +60,12 @@
       gap: 5px;
       padding: 3px 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 118, 110, 0.1);
+      border: 1px solid rgba(15, 118, 110, 0.24);
       font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.5px;
-      color: #cbd5e1;
+      color: #0f766e;
       text-transform: uppercase;
       margin-bottom: 4px;
     }
@@ -75,12 +75,12 @@
       font-weight: 800;
       letter-spacing: 0.4px;
       line-height: 1.15;
-      color: #ffffff;
+      color: #0f172a;
     }
     .portal-header p {
       margin: 2px 0 0;
       font-size: 11.5px;
-      color: #cbd5e1;
+      color: #475569;
     }
     .cards-grid {
       flex: 1 1 auto;
@@ -105,7 +105,7 @@
       background: var(--card-bg);
       color: var(--text);
       text-decoration: none;
-      border: 2px solid rgba(255, 255, 255, 0.85);
+      border: 1.5px solid #cbd5e1;
       box-shadow: var(--shadow);
       overflow: hidden;
       transition: transform 0.14s ease, box-shadow 0.14s ease;
@@ -330,7 +330,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: radial-gradient(circle at 20% 15%, rgba(15, 76, 92, 0.94) 0%, rgba(11, 30, 51, 0.96) 55%, rgba(9, 17, 31, 0.98) 100%);
+      background: rgba(241, 245, 249, 0.92);
       backdrop-filter: blur(6px);
     }
     .portal-nav-loader.open {
@@ -418,7 +418,7 @@
       z-index: 10500;
       display: none;
       flex-direction: column;
-      background: #0b1e33;
+      background: #f8fafc;
       width: 100%;
       height: 100%;
       height: 100dvh;
@@ -427,62 +427,11 @@
     .portal-app-host.open {
       display: flex;
     }
-    .portal-app-topbar {
-      flex-shrink: 0;
-      height: 34px;
-      padding: 0 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #0b1e33;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      color: #f8fafc;
-    }
-    .portal-app-nav-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      height: 26px;
-      padding: 0 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .portal-app-nav-btn:active {
-      transform: scale(0.96);
-      background: rgba(255, 255, 255, 0.2);
-    }
-    .portal-app-refresh-btn {
-      padding: 0 9px;
-      min-width: 30px;
-      justify-content: center;
-    }
-    .portal-app-topbar-title {
-      flex: 1 1 auto;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      color: #e2e8f0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
     .portal-app-frame-wrap {
       flex: 1 1 auto;
       min-height: 0;
       width: 100%;
+      height: 100%;
       position: relative;
       background: #f8fafc;
     }
@@ -584,14 +533,6 @@
   </div>
 
   <section id="portalAppHost" class="portal-app-host" aria-hidden="true">
-    <div class="portal-app-topbar">
-      <button type="button" id="btnPortalAppBack" class="portal-app-nav-btn" aria-label="Kembali ke Menu Portal">← Portal</button>
-      <div id="portalAppTopbarTitle" class="portal-app-topbar-title">
-        <span id="portalAppTopbarIcon">📱</span>
-        <span id="portalAppTopbarName">Aplikasi</span>
-      </div>
-      <button type="button" id="btnPortalAppRefresh" class="portal-app-nav-btn portal-app-refresh-btn" title="Muat Ulang Aplikasi" aria-label="Muat Ulang Aplikasi">↻</button>
-    </div>
     <div id="portalAppFrameMount" class="portal-app-frame-wrap"></div>
   </section>
 
@@ -869,16 +810,23 @@
       const navLoaderTitle = document.getElementById("portalNavLoaderTitle");
       const appHost = document.getElementById("portalAppHost");
       const appMount = document.getElementById("portalAppFrameMount");
-      const appTopIcon = document.getElementById("portalAppTopbarIcon");
-      const appTopName = document.getElementById("portalAppTopbarName");
-      const btnAppBack = document.getElementById("btnPortalAppBack");
-      const btnAppRefresh = document.getElementById("btnPortalAppRefresh");
 
       let isNavigating = false;
       let navTimerId = null;
       let loadGuardTimerId = null;
       let activeAppMeta = null;
-      let _skipNextPop = 0;
+      let _rewindingToRoot = false;
+      let _rewindStepsLeft = 0;
+
+      function _isPortalChildHistoryState(st) {
+        return !!(st && !st.portalRoot && (st.portalAppFrame || st.__appGuard || st._absenGuard || st.soModal || st.bonModal || st.kind));
+      }
+
+      try {
+        if (window.location.protocol !== "file:" && (!history.state || (!history.state.portalRoot && !history.state.portalAppFrame))) {
+          history.replaceState({ portalRoot: true }, "", window.location.href);
+        }
+      } catch {}
 
       function clearLoadGuard() {
         if (loadGuardTimerId) {
@@ -945,10 +893,17 @@
       function openPortalAppViewer(card, href) {
         if (isNavigating) return;
         isNavigating = true;
+        _rewindingToRoot = false;
+        _rewindStepsLeft = 0;
         const iconTxt = (card.querySelector(".app-icon")?.textContent || "📱").trim();
         const titleTxt = (card.querySelector(".app-title")?.textContent || "Aplikasi").trim();
         const accent = getComputedStyle(card).getPropertyValue("--accent").trim() || "#0f766e";
         activeAppMeta = { card, href, iconTxt, titleTxt, accent };
+        try {
+          if (window.location.protocol !== "file:" && (!history.state || !history.state.portalAppFrame)) {
+            history.pushState({ portalAppFrame: href }, "", window.location.href);
+          }
+        } catch {}
         showNavLoaderForCard(card);
         requestAnimationFrame(() => {
           navTimerId = setTimeout(() => {
@@ -957,23 +912,16 @@
               hideNavLoader();
               return;
             }
-            if (appTopIcon) appTopIcon.textContent = iconTxt;
-            if (appTopName) appTopName.textContent = titleTxt;
             if (appHost) {
               appHost.classList.add("open");
               appHost.setAttribute("aria-hidden", "false");
             }
-            try {
-              if (window.location.protocol !== "file:" && (!history.state || !history.state.portalAppFrame)) {
-                history.pushState({ portalAppFrame: href }, "", window.location.href);
-              }
-            } catch {}
             mountAppIframe(href, titleTxt);
           }, 90);
         });
       }
 
-      function closePortalAppViewer(fromPop = false) {
+      function closePortalAppViewer(fromPop = false, childSteps = 0) {
         hideNavLoader();
         activeAppMeta = null;
         destroyMountedIframe();
@@ -981,33 +929,40 @@
           appHost.classList.remove("open");
           appHost.setAttribute("aria-hidden", "true");
         }
-        if (!fromPop) {
-          try {
-            if (window.location.protocol !== "file:" && history.state && history.state.portalAppFrame) {
-              _skipNextPop++;
-              setTimeout(() => { if (_skipNextPop > 0) _skipNextPop--; }, 300);
-              window.history.back();
-            }
-          } catch {}
+        if (!fromPop && window.location.protocol !== "file:") {
+          const extra = Math.max(0, Number(childSteps) || 0);
+          const totalBack = (history.state && history.state.portalAppFrame ? 1 : 0) + extra;
+          if (totalBack > 0) {
+            _rewindStepsLeft = 6;
+            _rewindingToRoot = true;
+            try {
+              if (totalBack === 1) window.history.back();
+              else window.history.go(-totalBack);
+            } catch { _rewindingToRoot = false; }
+          }
         }
       }
 
-      function refreshPortalAppViewer() {
-        if (!activeAppMeta || !activeAppMeta.href) return;
-        isNavigating = true;
-        showNavLoaderForCard(activeAppMeta.card);
-        mountAppIframe(activeAppMeta.href, activeAppMeta.titleTxt);
-      }
+      window.addEventListener("message", (ev) => {
+        const d = ev && ev.data;
+        if (d && typeof d === "object" && d.type === "PORTAL_CLOSE_APP") {
+          closePortalAppViewer(false, d.childSteps || 0);
+        }
+      });
 
-      if (btnAppBack) btnAppBack.addEventListener("click", () => closePortalAppViewer(false));
-      if (btnAppRefresh) btnAppRefresh.addEventListener("click", refreshPortalAppViewer);
-
-      window.addEventListener("popstate", () => {
-        if (_skipNextPop > 0) {
-          _skipNextPop--;
+      window.addEventListener("popstate", (ev) => {
+        const st = (ev && ev.state !== undefined) ? ev.state : history.state;
+        if (_rewindingToRoot) {
+          if ((st && st.portalRoot) || !_isPortalChildHistoryState(st) || _rewindStepsLeft <= 1) {
+            _rewindingToRoot = false;
+            _rewindStepsLeft = 0;
+            return;
+          }
+          _rewindStepsLeft--;
+          try { window.history.back(); } catch { _rewindingToRoot = false; }
           return;
         }
-        if (activeAppMeta && (!history.state || !history.state.portalAppFrame)) {
+        if (activeAppMeta && (!st || st.portalRoot)) {
           closePortalAppViewer(true);
         }
       });
