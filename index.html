@@ -322,6 +322,96 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .portal-nav-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 12000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 20% 15%, rgba(15, 76, 92, 0.94) 0%, rgba(11, 30, 51, 0.96) 55%, rgba(9, 17, 31, 0.98) 100%);
+      backdrop-filter: blur(6px);
+    }
+    .portal-nav-loader.open {
+      display: flex;
+      animation: portalFadeIn 0.14s ease-out;
+    }
+    .portal-loader-card {
+      width: 100%;
+      max-width: 280px;
+      padding: 22px 20px 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.98);
+      color: #0f172a;
+      box-shadow: 0 22px 48px rgba(2, 6, 23, 0.52);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+    .portal-loader-ring {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .portal-loader-ring::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3.5px solid #e2e8f0;
+      border-top-color: var(--loader-accent, #0f766e);
+      border-right-color: var(--loader-accent, #0f766e);
+      animation: portalSpin 0.78s linear infinite;
+    }
+    .portal-loader-emoji {
+      font-size: 24px;
+      line-height: 1;
+    }
+    .portal-loader-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 0.2px;
+    }
+    .portal-loader-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+    }
+    .portal-loader-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 16px;
+      margin-top: 2px;
+    }
+    .portal-loader-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--loader-accent, #0f766e);
+      animation: portalDotBounce 0.85s infinite ease-in-out both;
+    }
+    .portal-loader-dots span:nth-child(1) { animation-delay: -0.32s; }
+    .portal-loader-dots span:nth-child(2) { animation-delay: -0.16s; }
+    .portal-loader-dots span:nth-child(3) { animation-delay: 0s; }
+    @keyframes portalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes portalSpin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes portalDotBounce {
+      0%, 80%, 100% { transform: translateY(0) scale(0.75); opacity: 0.45; }
+      40% { transform: translateY(-6px) scale(1.15); opacity: 1; }
+    }
   </style>
 </head>
 <body>
@@ -409,6 +499,17 @@
         <span id="portalModalSyncStatus" class="portal-modal-sync"></span>
         <button type="button" id="btnDonePortalModal" class="portal-modal-btn">Tutup</button>
       </div>
+    </div>
+  </div>
+
+  <div id="portalNavLoader" class="portal-nav-loader" role="status" aria-live="polite" aria-hidden="true">
+    <div id="portalNavLoaderCard" class="portal-loader-card">
+      <div class="portal-loader-ring">
+        <span id="portalNavLoaderIcon" class="portal-loader-emoji">📱</span>
+      </div>
+      <div id="portalNavLoaderTitle" class="portal-loader-title">Membuka Aplikasi</div>
+      <div class="portal-loader-sub">Mohon tunggu, sedang memuat halaman...</div>
+      <div class="portal-loader-dots" aria-hidden="true"><span></span><span></span><span></span></div>
     </div>
   </div>
 
@@ -668,6 +769,56 @@
           if (ev.target === modal) closeModal();
         });
       }
+
+      const navLoader = document.getElementById("portalNavLoader");
+      const navLoaderCard = document.getElementById("portalNavLoaderCard");
+      const navLoaderIcon = document.getElementById("portalNavLoaderIcon");
+      const navLoaderTitle = document.getElementById("portalNavLoaderTitle");
+      let isNavigating = false;
+      let navTimerId = null;
+
+      function hideNavLoader() {
+        isNavigating = false;
+        if (navTimerId) {
+          clearTimeout(navTimerId);
+          navTimerId = null;
+        }
+        if (navLoader) {
+          navLoader.classList.remove("open");
+          navLoader.setAttribute("aria-hidden", "true");
+        }
+      }
+
+      function showNavLoaderForCard(cardEl) {
+        if (!navLoader) return;
+        const iconTxt = (cardEl.querySelector(".app-icon")?.textContent || "📱").trim();
+        const titleTxt = (cardEl.querySelector(".app-title")?.textContent || "Aplikasi").trim();
+        const accent = getComputedStyle(cardEl).getPropertyValue("--accent").trim() || "#0f766e";
+        if (navLoaderCard) navLoaderCard.style.setProperty("--loader-accent", accent);
+        if (navLoaderIcon) navLoaderIcon.textContent = iconTxt;
+        if (navLoaderTitle) navLoaderTitle.textContent = `Membuka ${titleTxt}`;
+        navLoader.classList.add("open");
+        navLoader.setAttribute("aria-hidden", "false");
+      }
+
+      document.querySelectorAll(".cards-grid .app-card").forEach((card) => {
+        card.addEventListener("click", (ev) => {
+          if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+          const href = card.getAttribute("href");
+          if (!href) return;
+          ev.preventDefault();
+          if (isNavigating) return;
+          isNavigating = true;
+          showNavLoaderForCard(card);
+          requestAnimationFrame(() => {
+            navTimerId = setTimeout(() => {
+              window.location.href = href;
+            }, 120);
+          });
+        });
+      });
+
+      window.addEventListener("pageshow", hideNavLoader);
     })();
   </script>
 </body>
