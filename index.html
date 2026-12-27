@@ -167,13 +167,162 @@
       .app-card { min-height: 78px; padding: 7px 8px; gap: 5px; }
       .app-icon { width: 36px; height: 36px; font-size: 18px; }
     }
+    #secretAplikasiTrigger {
+      display: inline;
+      padding: 0;
+      margin: 0;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      cursor: inherit;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .portal-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .portal-modal-backdrop.open {
+      display: flex;
+    }
+    .portal-modal {
+      width: 100%;
+      max-width: 360px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 16px;
+      box-shadow: 0 20px 44px rgba(2, 6, 23, 0.45);
+      overflow: hidden;
+    }
+    .portal-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .portal-modal-close {
+      border: none;
+      background: #f1f5f9;
+      color: #334155;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .portal-modal-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .portal-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+    .portal-switch-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .portal-switch-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .portal-switch-status {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+    }
+    .portal-switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .portal-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .portal-switch-slider {
+      position: absolute;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      transition: background 0.16s ease;
+      cursor: pointer;
+    }
+    .portal-switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      transition: transform 0.16s ease;
+    }
+    .portal-switch input:checked + .portal-switch-slider {
+      background: #0f766e;
+    }
+    .portal-switch input:checked + .portal-switch-slider::before {
+      transform: translateX(20px);
+    }
+    .portal-modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 16px 14px;
+    }
+    .portal-modal-sync {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+    }
+    .portal-modal-sync.is-err {
+      color: #b91c1c;
+    }
+    .portal-modal-btn {
+      border: none;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <div class="portal-wrap">
     <header class="portal-header">
       <div class="portal-badge">📱 Portal Utama</div>
-      <h1>PILIH APLIKASI</h1>
+      <h1>PILIH <span id="secretAplikasiTrigger">APLIKASI</span></h1>
       <p>Ketuk salah satu kotak di bawah untuk membuka aplikasi</p>
     </header>
 
@@ -190,7 +339,7 @@
         <div class="app-open">Buka Aplikasi →</div>
       </a>
 
-      <a class="app-card card-scan" href="https://polytasik-pixel.github.io/SCANPART/">
+      <a id="cardTransferPart" class="app-card card-scan" href="https://polytasik-pixel.github.io/SCANPART/" style="display:none;">
         <div class="app-icon">🔄</div>
         <div class="app-title">TRANSFER PART</div>
         <div class="app-open">Buka Aplikasi →</div>
@@ -208,12 +357,296 @@
         <div class="app-open">Buka Aplikasi →</div>
       </a>
 
-      <a class="app-card card-mon27" href="https://bautadhi.github.io/MON27/">
+      <a id="cardMon27" class="app-card card-mon27" href="https://bautadhi.github.io/MON27/" style="display:none;">
         <div class="app-icon">📊</div>
         <div class="app-title">MON 27</div>
         <div class="app-open">Buka Aplikasi →</div>
       </a>
     </main>
   </div>
+
+  <div id="portalVisibilityModal" class="portal-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="portalModalTitle">
+    <div class="portal-modal">
+      <div class="portal-modal-head">
+        <span id="portalModalTitle">Tampilkan / Sembunyikan Aplikasi</span>
+        <button type="button" id="btnClosePortalModal" class="portal-modal-close" aria-label="Tutup">✕</button>
+      </div>
+      <div class="portal-modal-body">
+        <div class="portal-switch-row">
+          <div class="portal-switch-meta">
+            <span class="portal-switch-name">📊 MON 27</span>
+            <span id="lblSwitchMon27" class="portal-switch-status">Disembunyikan</span>
+          </div>
+          <label class="portal-switch">
+            <input type="checkbox" id="chkShowMon27" />
+            <span class="portal-switch-slider"></span>
+          </label>
+        </div>
+        <div class="portal-switch-row">
+          <div class="portal-switch-meta">
+            <span class="portal-switch-name">🔄 TRANSFER PART</span>
+            <span id="lblSwitchTransferPart" class="portal-switch-status">Disembunyikan</span>
+          </div>
+          <label class="portal-switch">
+            <input type="checkbox" id="chkShowTransferPart" />
+            <span class="portal-switch-slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="portal-modal-foot">
+        <span id="portalModalSyncStatus" class="portal-modal-sync"></span>
+        <button type="button" id="btnDonePortalModal" class="portal-modal-btn">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "portal_apk_visible_apps_v1";
+      const CONFIG_KEY = "PORTAL_VISIBLE_APPS";
+      const GAS_SHARED_KEY = "VBA_ONLY_1234567";
+      const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxy_NOfFpLJrWBEeTNkNnFzvzNOQINFs0dBT_n3_S34yz4SlYC7XH3anjh8LEVI1azQnA/exec";
+      const DEFAULT_STATE = { mon27: false, transferPart: false, updated_at_ms: 0 };
+
+      let pushInFlight = false;
+      let lastLocalEditAtMs = 0;
+
+      function getGasUrl() {
+        try {
+          if (window.__PORTAL_GAS_URL_OVERRIDE__) return String(window.__PORTAL_GAS_URL_OVERRIDE__).trim();
+          const savedCfg = JSON.parse(localStorage.getItem("gsheet_config_v1") || "null");
+          if (savedCfg && typeof savedCfg === "object") {
+            const cand = String(savedCfg.wa_gas_url || savedCfg.gas_url || savedCfg.wa_read_url || "").trim();
+            if (/^https?:\/\//i.test(cand)) return cand;
+          }
+        } catch {}
+        return DEFAULT_GAS_URL;
+      }
+
+      function fmtNowIso() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      function parseStampMs(raw) {
+        if (typeof raw === "number" && Number.isFinite(raw)) return raw;
+        const s = String(raw || "").trim();
+        if (!s) return 0;
+        if (/^\d+$/.test(s)) return Number(s) || 0;
+        const ms = Date.parse(s.includes("T") ? s : s.replace(" ", "T"));
+        return Number.isFinite(ms) ? ms : 0;
+      }
+
+      function setSyncStatus(msg, isErr) {
+        const el = document.getElementById("portalModalSyncStatus");
+        if (!el) return;
+        el.textContent = msg || "";
+        el.classList.toggle("is-err", !!isErr);
+      }
+
+      function normalizeVisState(raw, fallbackStampMs = 0) {
+        const obj = (raw && typeof raw === "object") ? raw : {};
+        return {
+          mon27: !!obj.mon27,
+          transferPart: !!obj.transferPart,
+          updated_at_ms: Number(obj.updated_at_ms || fallbackStampMs || 0) || 0,
+        };
+      }
+
+      function readVisState() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (parsed && typeof parsed === "object") {
+            return normalizeVisState(parsed);
+          }
+        } catch {}
+        return { ...DEFAULT_STATE };
+      }
+
+      function saveVisState(st) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizeVisState(st)));
+        } catch {}
+      }
+
+      function applyVisState(st) {
+        const cardMon27 = document.getElementById("cardMon27");
+        const cardTransfer = document.getElementById("cardTransferPart");
+        const chkMon27 = document.getElementById("chkShowMon27");
+        const chkTransfer = document.getElementById("chkShowTransferPart");
+        const lblMon27 = document.getElementById("lblSwitchMon27");
+        const lblTransfer = document.getElementById("lblSwitchTransferPart");
+        if (cardMon27) cardMon27.style.display = st.mon27 ? "flex" : "none";
+        if (cardTransfer) cardTransfer.style.display = st.transferPart ? "flex" : "none";
+        if (chkMon27) chkMon27.checked = !!st.mon27;
+        if (chkTransfer) chkTransfer.checked = !!st.transferPart;
+        if (lblMon27) lblMon27.textContent = st.mon27 ? "Ditampilkan" : "Disembunyikan";
+        if (lblTransfer) lblTransfer.textContent = st.transferPart ? "Ditampilkan" : "Disembunyikan";
+      }
+
+      async function pullRemoteVisState() {
+        if (pushInFlight || (Date.now() - lastLocalEditAtMs) < 3500) return false;
+        const gasUrl = getGasUrl();
+        if (!gasUrl) return false;
+        try {
+          const sep = gasUrl.includes("?") ? "&" : "?";
+          const url = `${gasUrl}${sep}action=get_wa_config&sheet=WA_CONFIG&site=TSM&key=${encodeURIComponent(GAS_SHARED_KEY)}&_ts=${Date.now()}`;
+          const resp = await fetch(url, { method: "GET", cache: "no-store" });
+          if (!resp.ok) return false;
+          const data = await resp.json().catch(() => null);
+          if (!data || typeof data !== "object") return false;
+          const rows = Array.isArray(data.rows)
+            ? data.rows
+            : (Array.isArray(data.wa_config)
+              ? data.wa_config
+              : (data.payload && Array.isArray(data.payload.wa_config) ? data.payload.wa_config : []));
+          let matchedRow = null;
+          for (const r of rows) {
+            if (!r) continue;
+            const k = Array.isArray(r)
+              ? String(r[0] || "").trim().toUpperCase()
+              : String(r.CONFIG_KEY || r.config_key || "").trim().toUpperCase();
+            if (k === CONFIG_KEY) {
+              matchedRow = r;
+              break;
+            }
+          }
+          if (!matchedRow) return false;
+          const rawVal = Array.isArray(matchedRow) ? matchedRow[1] : (matchedRow.VALUE_JSON || matchedRow.value_json);
+          const rawUpdated = Array.isArray(matchedRow) ? matchedRow[2] : (matchedRow.UPDATED_AT || matchedRow.updated_at);
+          if (!rawVal) return false;
+          const parsedVal = typeof rawVal === "string" ? JSON.parse(rawVal) : rawVal;
+          const remoteState = normalizeVisState(parsedVal, parseStampMs(rawUpdated));
+          const localState = readVisState();
+          if (remoteState.updated_at_ms > 0 && localState.updated_at_ms > remoteState.updated_at_ms) {
+            return false;
+          }
+          if (pushInFlight || (Date.now() - lastLocalEditAtMs) < 3500) return false;
+          visState = remoteState;
+          saveVisState(visState);
+          applyVisState(visState);
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      async function pushRemoteVisState(st) {
+        const gasUrl = getGasUrl();
+        if (!gasUrl) return { ok: false };
+        pushInFlight = true;
+        setSyncStatus("Menyimpan pengaturan online...", false);
+        try {
+          const payload = {
+            key: GAS_SHARED_KEY,
+            action: "sync_wa_config",
+            sheet: "WA_CONFIG",
+            config_key: CONFIG_KEY,
+            site: "TSM",
+            updated_at: fmtNowIso(),
+            value_json: JSON.stringify({
+              mon27: !!st.mon27,
+              transferPart: !!st.transferPart,
+              updated_at_ms: Number(st.updated_at_ms || Date.now()),
+            }),
+          };
+          const resp = await fetch(gasUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload),
+          });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const resJson = await resp.json().catch(() => ({ ok: true }));
+          if (resJson && resJson.ok === false) throw new Error(resJson.error || "Gagal menyimpan");
+          setSyncStatus("✓ Tersimpan untuk semua perangkat", false);
+          return { ok: true };
+        } catch (err) {
+          setSyncStatus("Gagal simpan online, cek koneksi", true);
+          return { ok: false, error: String(err?.message || err) };
+        } finally {
+          pushInFlight = false;
+        }
+      }
+
+      const modal = document.getElementById("portalVisibilityModal");
+      const openModal = () => {
+        applyVisState(readVisState());
+        setSyncStatus("", false);
+        if (modal) modal.classList.add("open");
+        pullRemoteVisState();
+      };
+      const closeModal = () => {
+        if (modal) modal.classList.remove("open");
+      };
+
+      let visState = readVisState();
+      applyVisState(visState);
+      pullRemoteVisState();
+      setInterval(() => {
+        if (document.visibilityState !== "hidden") {
+          pullRemoteVisState();
+        }
+      }, 15000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState !== "hidden") {
+          pullRemoteVisState();
+        }
+      });
+
+      const trigger = document.getElementById("secretAplikasiTrigger");
+      let lastTapAt = 0;
+      let lastOpenAt = 0;
+      const tryOpenFromDouble = (ev) => {
+        const now = Date.now();
+        if (now - lastOpenAt < 250) return;
+        lastOpenAt = now;
+        lastTapAt = 0;
+        if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+        openModal();
+      };
+      if (trigger) {
+        trigger.addEventListener("dblclick", tryOpenFromDouble);
+        trigger.addEventListener("click", (ev) => {
+          const now = Date.now();
+          if (now - lastTapAt <= 400) {
+            tryOpenFromDouble(ev);
+          } else {
+            lastTapAt = now;
+          }
+        });
+      }
+
+      const handleSwitchChange = () => {
+        const chkMon27 = document.getElementById("chkShowMon27");
+        const chkTransfer = document.getElementById("chkShowTransferPart");
+        const nowMs = Date.now();
+        lastLocalEditAtMs = nowMs;
+        visState = {
+          mon27: !!(chkMon27 && chkMon27.checked),
+          transferPart: !!(chkTransfer && chkTransfer.checked),
+          updated_at_ms: nowMs,
+        };
+        saveVisState(visState);
+        applyVisState(visState);
+        pushRemoteVisState(visState);
+      };
+
+      const chkMon27 = document.getElementById("chkShowMon27");
+      const chkTransfer = document.getElementById("chkShowTransferPart");
+      if (chkMon27) chkMon27.addEventListener("change", handleSwitchChange);
+      if (chkTransfer) chkTransfer.addEventListener("change", handleSwitchChange);
+
+      const btnClose = document.getElementById("btnClosePortalModal");
+      const btnDone = document.getElementById("btnDonePortalModal");
+      if (btnClose) btnClose.addEventListener("click", closeModal);
+      if (btnDone) btnDone.addEventListener("click", closeModal);
+      if (modal) {
+        modal.addEventListener("click", (ev) => {
+          if (ev.target === modal) closeModal();
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
