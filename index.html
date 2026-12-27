@@ -412,6 +412,87 @@
       0%, 80%, 100% { transform: translateY(0) scale(0.75); opacity: 0.45; }
       40% { transform: translateY(-6px) scale(1.15); opacity: 1; }
     }
+    .portal-app-host {
+      position: fixed;
+      inset: 0;
+      z-index: 10500;
+      display: none;
+      flex-direction: column;
+      background: #0b1e33;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    .portal-app-host.open {
+      display: flex;
+    }
+    .portal-app-topbar {
+      flex-shrink: 0;
+      height: 34px;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0b1e33;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+    }
+    .portal-app-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .portal-app-nav-btn:active {
+      transform: scale(0.96);
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .portal-app-refresh-btn {
+      padding: 0 9px;
+      min-width: 30px;
+      justify-content: center;
+    }
+    .portal-app-topbar-title {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .portal-app-frame-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      position: relative;
+      background: #f8fafc;
+    }
+    .portal-app-frame {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #ffffff;
+    }
   </style>
 </head>
 <body>
@@ -501,6 +582,18 @@
       </div>
     </div>
   </div>
+
+  <section id="portalAppHost" class="portal-app-host" aria-hidden="true">
+    <div class="portal-app-topbar">
+      <button type="button" id="btnPortalAppBack" class="portal-app-nav-btn" aria-label="Kembali ke Menu Portal">← Portal</button>
+      <div id="portalAppTopbarTitle" class="portal-app-topbar-title">
+        <span id="portalAppTopbarIcon">📱</span>
+        <span id="portalAppTopbarName">Aplikasi</span>
+      </div>
+      <button type="button" id="btnPortalAppRefresh" class="portal-app-nav-btn portal-app-refresh-btn" title="Muat Ulang Aplikasi" aria-label="Muat Ulang Aplikasi">↻</button>
+    </div>
+    <div id="portalAppFrameMount" class="portal-app-frame-wrap"></div>
+  </section>
 
   <div id="portalNavLoader" class="portal-nav-loader" role="status" aria-live="polite" aria-hidden="true">
     <div id="portalNavLoaderCard" class="portal-loader-card">
@@ -774,11 +867,29 @@
       const navLoaderCard = document.getElementById("portalNavLoaderCard");
       const navLoaderIcon = document.getElementById("portalNavLoaderIcon");
       const navLoaderTitle = document.getElementById("portalNavLoaderTitle");
+      const appHost = document.getElementById("portalAppHost");
+      const appMount = document.getElementById("portalAppFrameMount");
+      const appTopIcon = document.getElementById("portalAppTopbarIcon");
+      const appTopName = document.getElementById("portalAppTopbarName");
+      const btnAppBack = document.getElementById("btnPortalAppBack");
+      const btnAppRefresh = document.getElementById("btnPortalAppRefresh");
+
       let isNavigating = false;
       let navTimerId = null;
+      let loadGuardTimerId = null;
+      let activeAppMeta = null;
+      let _skipNextPop = 0;
+
+      function clearLoadGuard() {
+        if (loadGuardTimerId) {
+          clearTimeout(loadGuardTimerId);
+          loadGuardTimerId = null;
+        }
+      }
 
       function hideNavLoader() {
         isNavigating = false;
+        clearLoadGuard();
         if (navTimerId) {
           clearTimeout(navTimerId);
           navTimerId = null;
@@ -791,9 +902,9 @@
 
       function showNavLoaderForCard(cardEl) {
         if (!navLoader) return;
-        const iconTxt = (cardEl.querySelector(".app-icon")?.textContent || "📱").trim();
-        const titleTxt = (cardEl.querySelector(".app-title")?.textContent || "Aplikasi").trim();
-        const accent = getComputedStyle(cardEl).getPropertyValue("--accent").trim() || "#0f766e";
+        const iconTxt = (cardEl?.querySelector(".app-icon")?.textContent || activeAppMeta?.iconTxt || "📱").trim();
+        const titleTxt = (cardEl?.querySelector(".app-title")?.textContent || activeAppMeta?.titleTxt || "Aplikasi").trim();
+        const accent = (cardEl ? getComputedStyle(cardEl).getPropertyValue("--accent").trim() : "") || activeAppMeta?.accent || "#0f766e";
         if (navLoaderCard) navLoaderCard.style.setProperty("--loader-accent", accent);
         if (navLoaderIcon) navLoaderIcon.textContent = iconTxt;
         if (navLoaderTitle) navLoaderTitle.textContent = `Membuka ${titleTxt}`;
@@ -801,20 +912,113 @@
         navLoader.setAttribute("aria-hidden", "false");
       }
 
+      function destroyMountedIframe() {
+        if (!appMount) return;
+        appMount.querySelectorAll("iframe").forEach((fr) => {
+          try { fr.src = "about:blank"; } catch {}
+          try { fr.remove(); } catch {}
+        });
+        appMount.innerHTML = "";
+      }
+
+      function mountAppIframe(href, titleTxt) {
+        if (!appMount) return;
+        destroyMountedIframe();
+        const fr = document.createElement("iframe");
+        fr.id = "portalActiveIframe";
+        fr.className = "portal-app-frame";
+        fr.title = titleTxt || "Aplikasi";
+        fr.allow = "camera *; microphone *; geolocation *; clipboard-read *; clipboard-write *; fullscreen *";
+        fr.setAttribute("allowfullscreen", "");
+        fr.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
+        clearLoadGuard();
+        fr.addEventListener("load", () => {
+          hideNavLoader();
+        }, { once: true });
+        loadGuardTimerId = setTimeout(() => {
+          hideNavLoader();
+        }, 8000);
+        fr.src = href;
+        appMount.appendChild(fr);
+      }
+
+      function openPortalAppViewer(card, href) {
+        if (isNavigating) return;
+        isNavigating = true;
+        const iconTxt = (card.querySelector(".app-icon")?.textContent || "📱").trim();
+        const titleTxt = (card.querySelector(".app-title")?.textContent || "Aplikasi").trim();
+        const accent = getComputedStyle(card).getPropertyValue("--accent").trim() || "#0f766e";
+        activeAppMeta = { card, href, iconTxt, titleTxt, accent };
+        showNavLoaderForCard(card);
+        requestAnimationFrame(() => {
+          navTimerId = setTimeout(() => {
+            navTimerId = null;
+            if (!activeAppMeta) {
+              hideNavLoader();
+              return;
+            }
+            if (appTopIcon) appTopIcon.textContent = iconTxt;
+            if (appTopName) appTopName.textContent = titleTxt;
+            if (appHost) {
+              appHost.classList.add("open");
+              appHost.setAttribute("aria-hidden", "false");
+            }
+            try {
+              if (window.location.protocol !== "file:" && (!history.state || !history.state.portalAppFrame)) {
+                history.pushState({ portalAppFrame: href }, "", window.location.href);
+              }
+            } catch {}
+            mountAppIframe(href, titleTxt);
+          }, 90);
+        });
+      }
+
+      function closePortalAppViewer(fromPop = false) {
+        hideNavLoader();
+        activeAppMeta = null;
+        destroyMountedIframe();
+        if (appHost) {
+          appHost.classList.remove("open");
+          appHost.setAttribute("aria-hidden", "true");
+        }
+        if (!fromPop) {
+          try {
+            if (window.location.protocol !== "file:" && history.state && history.state.portalAppFrame) {
+              _skipNextPop++;
+              setTimeout(() => { if (_skipNextPop > 0) _skipNextPop--; }, 300);
+              window.history.back();
+            }
+          } catch {}
+        }
+      }
+
+      function refreshPortalAppViewer() {
+        if (!activeAppMeta || !activeAppMeta.href) return;
+        isNavigating = true;
+        showNavLoaderForCard(activeAppMeta.card);
+        mountAppIframe(activeAppMeta.href, activeAppMeta.titleTxt);
+      }
+
+      if (btnAppBack) btnAppBack.addEventListener("click", () => closePortalAppViewer(false));
+      if (btnAppRefresh) btnAppRefresh.addEventListener("click", refreshPortalAppViewer);
+
+      window.addEventListener("popstate", () => {
+        if (_skipNextPop > 0) {
+          _skipNextPop--;
+          return;
+        }
+        if (activeAppMeta && (!history.state || !history.state.portalAppFrame)) {
+          closePortalAppViewer(true);
+        }
+      });
+
       document.querySelectorAll(".cards-grid .app-card").forEach((card) => {
         card.addEventListener("click", (ev) => {
           if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
           const href = card.getAttribute("href");
           if (!href) return;
           ev.preventDefault();
-          if (isNavigating) return;
-          isNavigating = true;
-          showNavLoaderForCard(card);
-          requestAnimationFrame(() => {
-            navTimerId = setTimeout(() => {
-              window.location.href = href;
-            }, 120);
-          });
+          openPortalAppViewer(card, href);
         });
       });
 
