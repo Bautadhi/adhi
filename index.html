@@ -1266,7 +1266,7 @@
       let _rewindStepsLeft = 0;
 
       function _isPortalChildHistoryState(st) {
-        return !!(st && !st.portalRoot && (st.portalAppFrame || st.__appGuard || st._absenGuard || st._pdiEntry || st.soModal || st.bonModal || st.kind));
+        return !!(st && !st.portalRoot && (st.portalAppFrame || st.__appGuard || st._absenGuard || st._absenTab || st._absenModal || st._pdiEntry || st.soModal || st.bonModal || st.kind));
       }
 
       try {
@@ -1381,6 +1381,9 @@
         fr.addEventListener("load", () => {
           hideNavLoader();
         }, { once: true });
+        fr.addEventListener("error", () => {
+          hideNavLoader();
+        }, { once: true });
         loadGuardTimerId = setTimeout(() => {
           hideNavLoader();
         }, 8000);
@@ -1428,14 +1431,19 @@
           appHost.setAttribute("aria-hidden", "true");
         }
         if (!fromPop && window.location.protocol !== "file:") {
+          const curSt = history.state;
+          if (curSt && curSt.portalRoot) {
+            _rewindingToRoot = false;
+            _rewindStepsLeft = 0;
+            return;
+          }
+          const hasChildOrFrame = _isPortalChildHistoryState(curSt) || (curSt && curSt.portalAppFrame);
           const extra = Math.max(0, Number(childSteps) || 0);
-          const totalBack = (history.state && history.state.portalAppFrame ? 1 : 0) + extra;
-          if (totalBack > 0) {
+          if (hasChildOrFrame || extra > 0) {
             _rewindStepsLeft = 6;
             _rewindingToRoot = true;
             try {
-              if (totalBack === 1) window.history.back();
-              else window.history.go(-totalBack);
+              window.history.back();
             } catch { _rewindingToRoot = false; }
           }
         }
